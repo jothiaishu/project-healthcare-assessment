@@ -1,0 +1,25 @@
+flowchart TB
+  User[User / System] --> Auth[OIDC SSO + SMART-on-FHIR]
+  Auth --> PDP[Policy Decision Point - OPA]
+  PDP --> PEP[Policy Enforcement at API, Mesh, Data]
+  PEP --> PHI[Regional PHI Zone]
+
+  subgraph PHI[Regional PHI Zone]
+    Token[Tokenization and De-identification]
+    DLP[PHI/PII DLP Scanner]
+    Audit[Immutable Audit Log]
+    KMS[KMS/HSM + Envelope Encryption]
+    Secrets[Vault / Secrets Manager]
+    Egress[Egress Proxy and Allowlist]
+    Model[Approved Model Endpoint]
+    Data[(FHIR, Claims, Vector, Object Stores)]
+  end
+
+  Data --> KMS
+  Model --> Egress
+  PHI --> SIEM[SIEM + Incident Response]
+  DLP --> Audit
+  Token --> Analytics[De-identified Analytics Zone]
+  Secrets --> PHI
+  BreakGlass[Break-Glass Access] --> Audit
+  BreakGlass --> PDP

@@ -1,0 +1,48 @@
+flowchart LR
+  subgraph Personas
+    Physician
+    Nurse
+    Member
+    Agent[Contact Center Agent]
+    Claims[Claims Examiner]
+    Executive
+    Compliance
+  end
+
+  subgraph Domains
+    Clinical[Clinical Care]
+    Payer[Payer Operations]
+    Digital[Digital Health & Telehealth]
+    PBM[Pharmacy Benefits]
+    Research[Research & RWE]
+    Corporate[Corporate Governance]
+  end
+
+  subgraph Governance
+    Safety[Clinical Safety Board]
+    Privacy[Privacy & Data Protection]
+    AIRisk[AI Risk Committee]
+    SecOps[Security Operations]
+  end
+
+  Physician --> Clinical
+  Nurse --> Clinical
+  Member --> Digital
+  Agent --> Digital
+  Claims --> Payer
+  Executive --> Corporate
+  Compliance --> Governance
+
+  Clinical --> Safety
+  Payer --> AIRisk
+  Digital --> Privacy
+  PBM --> Safety
+  Research --> Privacy
+  Corporate --> SecOps
+
+  Clinical --> AI[Enterprise AI Platform]
+  Payer --> AI
+  Digital --> AI
+  PBM --> AI
+  Research --> AI
+  AI --> Governance

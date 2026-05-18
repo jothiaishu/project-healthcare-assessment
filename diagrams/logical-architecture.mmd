@@ -1,0 +1,76 @@
+flowchart TB
+  subgraph Channels
+    Web[Web/Mobile]
+    Voice[IVR/Voice]
+    SMS[SMS]
+    EHRApp[Clinician EHR Launch]
+    AgentDesk[Agent Desktop]
+  end
+
+  subgraph Edge[Edge and API Layer]
+    WAF[WAF + Bot Defense]
+    APIGW[API Gateway / BFF]
+    Auth[OIDC/SAML + SMART-on-FHIR]
+  end
+
+  subgraph PHI[Regional PHI Containment Zone]
+    Orchestrator[AI Orchestrator]
+    Guardrails[Safety, PHI, Prompt-Injection Guards]
+    RAG[Clinical RAG Service]
+    ModelRouter[Model Router]
+    Audit[Immutable Audit and Lineage]
+    FHIR[FHIR R4 Server]
+    Vector[Hybrid Search / Vector Index]
+    Txn[(PostgreSQL / NewSQL)]
+    Object[(S3-Compatible Object Store)]
+  end
+
+  subgraph Integration[Healthcare Integration]
+    EHR[Epic/Cerner]
+    HL7[HL7 v2 / CDA]
+    Claims[X12 278/837/835]
+    CRM[CRM]
+    Telehealth[Telehealth]
+    PBM[PBM]
+  end
+
+  subgraph Events[Event Backbone]
+    Kafka[Kafka-Compatible Streaming]
+    Schema[Schema Registry]
+    CDC[Debezium CDC]
+  end
+
+  subgraph Analytics[De-Identified Analytics Zone]
+    Deid[Tokenization / De-identification]
+    Lake[Iceberg/Delta Lakehouse]
+    OMOP[OMOP CDM]
+    BI[Executive Dashboards]
+  end
+
+  Web --> WAF --> APIGW --> Auth --> Orchestrator
+  Voice --> APIGW
+  SMS --> APIGW
+  EHRApp --> Auth
+  AgentDesk --> Auth
+
+  Orchestrator --> Guardrails --> RAG --> Vector
+  Orchestrator --> ModelRouter
+  Orchestrator --> Audit
+  RAG --> FHIR
+  FHIR --> Txn
+  Object --> RAG
+
+  EHR --> HL7 --> Kafka
+  Claims --> Kafka
+  CRM --> Kafka
+  Telehealth --> Kafka
+  PBM --> Kafka
+  Kafka --> Schema
+  Kafka --> FHIR
+  CDC --> Kafka
+
+  FHIR --> Deid --> Lake --> OMOP --> BI
+  Audit --> BI
+
+  Guardrails -. human escalation .-> Review[Clinical / Licensed Review Queue]
+  Review -. feedback .-> Audit

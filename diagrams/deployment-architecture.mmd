@@ -1,0 +1,67 @@
+flowchart TB
+  subgraph RegionA[Region A PHI Data Plane]
+    LBA[Regional Load Balancer]
+    MeshA[Service Mesh mTLS]
+    K8sA[Kubernetes Cluster]
+    GPUA[GPU Node Pool]
+    PG_A[(Managed or Self-Hosted PostgreSQL)]
+    VecA[(OpenSearch/Qdrant/pgvector)]
+    ObjA[(S3-Compatible Object Storage)]
+    KafkaA[Kafka/Redpanda]
+    VaultA[Vault or Cloud Secrets]
+  end
+
+  subgraph RegionB[Region B PHI Data Plane]
+    LBB[Regional Load Balancer]
+    MeshB[Service Mesh mTLS]
+    K8sB[Kubernetes Cluster]
+    GPUB[GPU Node Pool]
+    PG_B[(Regional Database Replica)]
+    VecB[(Regional Vector Index)]
+    ObjB[(Regional Object Storage)]
+    KafkaB[Kafka/Redpanda]
+    VaultB[Vault or Cloud Secrets]
+  end
+
+  subgraph Control[Portable Control Plane]
+    GitOps[GitOps / Argo CD]
+    Registry[OCI Registry + Cosign + SBOM]
+    OTel[OpenTelemetry Collector]
+    MLflow[Model Registry / MLflow]
+    Catalog[DataHub/OpenMetadata]
+    OPA[OPA Policy-as-Code]
+  end
+
+  subgraph ManagedOptions[Pragmatic Managed Alternatives]
+    AWS[AWS: EKS, HealthLake, Bedrock, MSK]
+    Azure[Azure: AKS, Health Data Services, Azure OpenAI, Event Hubs]
+    GCP[GCP: GKE, Healthcare API, Vertex AI, Pub/Sub]
+  end
+
+  User[Users and Partner Systems] --> DNS[Geo-DNS / Anycast]
+  DNS --> LBA
+  DNS --> LBB
+  LBA --> MeshA --> K8sA --> GPUA
+  LBB --> MeshB --> K8sB --> GPUB
+  K8sA --> PG_A
+  K8sA --> VecA
+  K8sA --> ObjA
+  K8sA --> KafkaA
+  K8sA --> VaultA
+  K8sB --> PG_B
+  K8sB --> VecB
+  K8sB --> ObjB
+  K8sB --> KafkaB
+  K8sB --> VaultB
+
+  GitOps --> K8sA
+  GitOps --> K8sB
+  Registry --> K8sA
+  Registry --> K8sB
+  OTel --> SIEM[SIEM / SOC]
+  MLflow --> K8sA
+  MLflow --> K8sB
+  Catalog --> OPA
+
+  ManagedOptions -. behind standard interfaces .-> K8sA
+  ManagedOptions -. FHIR/Kafka/OpenAI-compatible/OIDC/OTLP .-> K8sB

@@ -1,0 +1,23 @@
+flowchart LR
+  Intake[Use Case Intake] --> Tier[Risk Tiering]
+  Tier --> Intended[Intended Use and SaMD Review]
+  Intended --> DataReview[Privacy and Data Review]
+  DataReview --> Eval[Offline Evaluation Harness]
+  Eval --> ClinReview[Clinical Safety Review]
+  ClinReview --> Release[Release Gate]
+  Release --> Monitor[Online Monitoring]
+  Monitor --> Incident[AI Incident Response]
+  Monitor --> Feedback[Reviewer Feedback]
+  Feedback --> Registry[Model, Prompt, Data, Index Registry]
+  Registry --> Eval
+
+  subgraph Evidence
+    Cards[Model and Dataset Cards]
+    Lineage[Prompt/Response/Retrieval Lineage]
+    Fairness[Fairness and Bias Reports]
+    Safety[Safety Test Results]
+  end
+
+  Eval --> Evidence
+  Release --> Evidence
+  Monitor --> Evidence
